@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giáng Sinh An Lành ✨ Gửi Cô Giáo Thu Trang</title>
+    <meta
+      name="description"
+      content="Cây thông Giáng Sinh 3D lấp lánh với 10 hộp quà bất ngờ dưới gốc cây."
+    />
+    <meta name="theme-color" content="#071120" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1628'/%3E%3Cpolygon points='32,6 35,14 43,14 36.5,19 39,27 32,22 25,27 27.5,19 21,14 29,14' fill='%23ffd966'/%3E%3Cpolygon points='32,18 16,38 24,38 13,52 51,52 40,38 48,38' fill='%231b6e42'/%3E%3Crect x='28' y='52' width='8' height='7' rx='1' fill='%237a4b2a'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="christmas-canvas" aria-label="Cây thông Giáng Sinh 3D tương tác"></canvas>
+
+      <!-- Loading screen -->
+      <div id="loader" class="loader" role="status" aria-live="polite">
+        <div class="loader-star" aria-hidden="true">✦</div>
+        <p class="loader-text">Đang thắp sáng cây thông Giáng Sinh...</p>
+      </div>
+
+      <!-- Subtle Top Header -->
+      <header id="hud-header" class="hud-header">
+        <div class="title-block">
+          <span class="title-kicker">✦ Merry Christmas ✦</span>
+          <h1 class="title-main">Giáng Sinh An Lành</h1>
+          <p class="title-sub">Chạm vào 10 hộp quà dưới gốc cây để mở điều bất ngờ nha ✨</p>
+        </div>
+
+        <div class="header-badges">
+          <div class="gift-counter" id="gift-counter" title="Số hộp quà đã mở">
+            <span class="gift-counter-icon">🎁</span>
+            <span id="gift-counter-text">0 / 10 hộp quà</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Floating Hover Tooltip -->
+      <div id="hover-tooltip" class="hover-tooltip hidden" role="tooltip">
+        <span id="hover-tooltip-text">Nhấn để mở quà 🎁</span>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- Minimal Floating 6-Color Theme Picker -->
+      <nav id="hud-controls" class="hud-controls hud-controls-minimal" aria-label="Chỉnh màu ánh sáng cây thông">
+        <div class="theme-switcher" role="group" aria-label="Chọn màu đèn cây thông">
+          <button class="theme-dot active" data-theme="classic" title="Vàng & Đỏ Cổ Điển" aria-label="Màu Cổ điển">
+            <span style="background: linear-gradient(135deg, #ffd166, #d62828)"></span>
+          </button>
+          <button class="theme-dot" data-theme="frost" title="Tuyết Băng Giá" aria-label="Màu Băng giá">
+            <span style="background: linear-gradient(135deg, #a8e6ff, #3b82f6)"></span>
+          </button>
+          <button class="theme-dot" data-theme="candy" title="Hồng Phấn Ngọt Ngào" aria-label="Màu Hồng phấn">
+            <span style="background: linear-gradient(135deg, #ff9ebb, #ffd166)"></span>
+          </button>
+          <button class="theme-dot" data-theme="aurora" title="Cực Quang Huyền Ảo" aria-label="Màu Cực quang">
+            <span style="background: linear-gradient(135deg, #5efce8, #a855f7)"></span>
+          </button>
+          <button class="theme-dot" data-theme="emerald" title="Ngọc Lục Bảo & Vàng Kim" aria-label="Màu Ngọc lục bảo">
+            <span style="background: linear-gradient(135deg, #34d399, #facc15)"></span>
+          </button>
+          <button class="theme-dot" data-theme="lavender" title="Tím Mộng Mơ Lấp Lánh" aria-label="Màu Tím mộng mơ">
+            <span style="background: linear-gradient(135deg, #e879f9, #818cf8)"></span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Gift Reveal Modal with Playful Yes / Unclickable No Buttons -->
+      <div id="gift-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title">
+        <div class="modal-card gift-card" id="gift-modal-card">
+          <button class="modal-close" id="gift-modal-close" type="button" aria-label="Đóng">✕</button>
+
+          <!-- Question View -->
+          <div id="gift-question-view">
+            <div class="gift-badge" id="gift-modal-badge">Hộp quà #1</div>
+            <div class="gift-emoji-wrap">
+              <div class="gift-emoji-glow"></div>
+              <span class="gift-emoji" id="gift-modal-emoji">🎁</span>
+            </div>
+            <h2 class="gift-title" id="gift-modal-title">Gửi Cô Giáo Trang 💖</h2>
+            <p class="gift-wish" id="gift-modal-wish"></p>
+
+            <div class="choice-arena" id="choice-arena">
+              <button id="btn-yes" class="choice-btn choice-btn-yes" type="button">Có 💖</button>
+              <button id="btn-no" class="choice-btn choice-btn-no" type="button">Không 🙈</button>
+            </div>
+          </div>
+
+          <!-- Celebration View when she clicks "Có" -->
+          <div id="gift-accepted-view" class="hidden">
+            <div class="gift-badge">💖 Đồng Ý Rồi Nha! 💖</div>
+            <div class="gift-emoji-wrap">
+              <div class="gift-emoji-glow"></div>
+              <span class="gift-emoji accepted-heart">🥰</span>
+            </div>
+            <h2 class="gift-title">Yayyy! Anh Biết Mà!! 💖</h2>
+            <p class="gift-wish">
+              Cảm ơn cô giáo Thu Trang nhiều lắm! Hứa từ nay sẽ thật ngoan, nghe lời cô giáo và thương em thật nhiều nha. Giáng Sinh thật ấm áp bên nhau nhé em yêu 🎄❤️✨
+            </p>
+            <div class="gift-footer">
+              <button id="gift-accepted-close" class="primary-btn" type="button">🎄 Ngắm cây thông cùng anh ✨</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
